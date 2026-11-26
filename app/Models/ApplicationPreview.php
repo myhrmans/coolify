@@ -62,6 +62,13 @@ class ApplicationPreview extends BaseModel
         }
     }
 
+    public function recordPullRequestTitle(?string $title): void
+    {
+        if (filled($title) && $this->pull_request_title !== $title) {
+            $this->forceFill(['pull_request_title' => $title])->save();
+        }
+    }
+
     protected static function booted(): void
     {
         static::forceDeleting(function (ApplicationPreview $preview): void {

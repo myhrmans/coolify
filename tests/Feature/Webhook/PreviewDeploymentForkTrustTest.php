@@ -184,3 +184,17 @@ it('records whether the pull request branch is in the repository, so only such a
     'same repository' => [false],
     'fork' => [true],
 ]);
+
+it('stores the pull request title on the preview and refreshes it on each delivery', function (string $delivery) {
+    $application = forkTrustApplication($delivery);
+    ApplicationPreview::forceCreate([
+        'application_id' => $application->id,
+        'pull_request_id' => 7,
+        'pull_request_html_url' => 'https://example.com/acme/app/pull/7',
+        'pull_request_title' => 'Old title',
+    ]);
+
+    sendForkTrustPullRequest($this, $delivery, $application, fromFork: false)->assertOk();
+
+    expect(ApplicationPreview::query()->where('application_id', $application->id)->where('pull_request_id', 7)->value('pull_request_title'))->toBe('Add feature');
+})->with($deliveries);

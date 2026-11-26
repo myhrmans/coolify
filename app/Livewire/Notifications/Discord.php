@@ -32,6 +32,12 @@ class Discord extends Component
     public bool $deploymentFailureDiscordNotifications = true;
 
     #[Validate(['boolean'])]
+    public bool $deploymentPullRequestDetailsDiscordNotifications = false;
+
+    #[Validate(['boolean'])]
+    public bool $deploymentCommitDetailsDiscordNotifications = false;
+
+    #[Validate(['boolean'])]
     public bool $statusChangeDiscordNotifications = false;
 
     #[Validate(['boolean'])]
@@ -103,6 +109,8 @@ class Discord extends Component
 
             $this->settings->deployment_success_discord_notifications = $this->deploymentSuccessDiscordNotifications;
             $this->settings->deployment_failure_discord_notifications = $this->deploymentFailureDiscordNotifications;
+            $this->settings->deployment_pull_request_details_discord_notifications = $this->deploymentPullRequestDetailsDiscordNotifications;
+            $this->settings->deployment_commit_details_discord_notifications = $this->deploymentCommitDetailsDiscordNotifications;
             $this->settings->status_change_discord_notifications = $this->statusChangeDiscordNotifications;
             $this->settings->restart_limit_reached_discord_notifications = $this->restartLimitReachedDiscordNotifications;
             $this->settings->backup_success_discord_notifications = $this->backupSuccessDiscordNotifications;
@@ -134,6 +142,8 @@ class Discord extends Component
 
             $this->deploymentSuccessDiscordNotifications = $this->settings->deployment_success_discord_notifications;
             $this->deploymentFailureDiscordNotifications = $this->settings->deployment_failure_discord_notifications;
+            $this->deploymentPullRequestDetailsDiscordNotifications = $this->settings->deployment_pull_request_details_discord_notifications;
+            $this->deploymentCommitDetailsDiscordNotifications = $this->settings->deployment_commit_details_discord_notifications;
             $this->statusChangeDiscordNotifications = $this->settings->status_change_discord_notifications;
             $this->restartLimitReachedDiscordNotifications = $this->settings->restart_limit_reached_discord_notifications;
             $this->backupSuccessDiscordNotifications = $this->settings->backup_success_discord_notifications;
@@ -164,6 +174,20 @@ class Discord extends Component
             $this->saveModel();
         } catch (\Throwable $e) {
             $this->discordPingEnabled = (bool) $this->settings->refresh()->discord_ping_enabled;
+
+            return handleError($e, $this);
+        }
+    }
+
+    public function instantSaveDeploymentDetails()
+    {
+        try {
+            $this->resetErrorBag();
+            $this->saveModel();
+        } catch (\Throwable $e) {
+            $this->settings->refresh();
+            $this->deploymentPullRequestDetailsDiscordNotifications = $this->settings->deployment_pull_request_details_discord_notifications;
+            $this->deploymentCommitDetailsDiscordNotifications = $this->settings->deployment_commit_details_discord_notifications;
 
             return handleError($e, $this);
         }

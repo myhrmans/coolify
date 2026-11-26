@@ -2419,6 +2419,7 @@ class ServerTransferImporter
                 'application_id' => $application->id,
                 'pull_request_id' => data_get($previewPayload, 'pull_request_id'),
                 'pull_request_html_url' => data_get($previewPayload, 'pull_request_html_url') ?: '',
+                'pull_request_title' => data_get($previewPayload, 'pull_request_title'),
                 'pull_request_issue_comment_id' => data_get($previewPayload, 'pull_request_issue_comment_id'),
                 'fqdn' => $fqdn,
                 'status' => $status,

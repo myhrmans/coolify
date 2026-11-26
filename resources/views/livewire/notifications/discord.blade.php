@@ -36,6 +36,14 @@
                             <x-forms.input disabled label="Webhook URL" value="Hidden (only admins can view)" />
                         @endcan
                     </div>
+                    <x-forms.checkbox canGate="update" :canResource="$settings" instantSave="instantSaveDeploymentDetails"
+                        id="deploymentPullRequestDetailsDiscordNotifications"
+                        label="Include pull request details in deployment messages"
+                        helper="Adds the pull request title and a link to the pull request to preview deployment success and failure messages." />
+                    <x-forms.checkbox canGate="update" :canResource="$settings" instantSave="instantSaveDeploymentDetails"
+                        id="deploymentCommitDetailsDiscordNotifications"
+                        label="Include commit details in deployment messages"
+                        helper="Adds the commit SHA, branch, and the first line of the commit message to deployment success and failure messages." />
                 </div>
             </x-application.settings-section>
         </form>

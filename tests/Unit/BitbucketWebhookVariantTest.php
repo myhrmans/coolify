@@ -90,6 +90,7 @@ describe('BitbucketDataCenterWebhookVariant pull requests', function () {
         expect($context->action)->toBe('preview_deploy')
             ->and($context->branch)->toBe('main')
             ->and($context->pullRequestId)->toBe(12)
+            ->and($context->pullRequestTitle)->toBe('Add feature')
             ->and($context->repositoryIdentifiers)->toContain('PROJ/repo')
             ->and($context->sourceRepository)->toBe(2)
             ->and($context->targetRepository)->toBe(1)

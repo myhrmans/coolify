@@ -101,15 +101,18 @@ class BitbucketDataCenterWebhookVariant implements BitbucketWebhookVariant
             return null;
         }
 
+        $title = $this->webhookPayloadString($payload, 'pullRequest.title');
+
         return new BitbucketWebhookContext(
             rawEvent: $rawEvent,
             action: $action,
             branch: $branch,
             repositoryIdentifiers: $repositoryIdentifiers,
             commit: $this->webhookCommitSha($payload, 'pullRequest.fromRef.latestCommit'),
-            skipDeployPr: self::shouldSkipDeployAny([$this->webhookPayloadString($payload, 'pullRequest.title')]),
+            skipDeployPr: self::shouldSkipDeployAny([$title]),
             pullRequestId: $this->webhookPullRequestId($payload, 'pullRequest.id'),
             pullRequestHtmlUrl: $this->webhookPayloadUrl($payload, 'pullRequest.links.self.0.href'),
+            pullRequestTitle: $title,
             // Data Center pull request events have no top-level repository:
             // the target repository is the one that sends the webhook.
             sourceRepository: data_get($pullRequest, 'fromRef.repository.id'),

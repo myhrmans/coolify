@@ -310,6 +310,7 @@ class Bitbucket extends Controller
         $isFork = $this->isForkPreviewRepository($context->sourceRepository, $context->targetRepository);
         ($found ?? $pr_app)->recordSameRepository(! $isFork);
         ($found ?? $pr_app)->markForkPullRequest($isFork, $context->commit);
+        ($found ?? $pr_app)->recordPullRequestTitle($context->pullRequestTitle);
 
         $result = queue_application_deployment(
             application: $application,

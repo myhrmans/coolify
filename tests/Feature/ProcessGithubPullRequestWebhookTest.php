@@ -177,6 +177,43 @@ it('deploys a synchronized GitHub pull request preview when the head commit mess
     Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.github.com/repos/example/repo/compare/before-sha...after-sha');
 });
 
+it('refreshes the stored pull request title when a GitHub pull request preview deploys', function () {
+    Queue::fake();
+    $this->application->settings->update(['is_preview_deployments_enabled' => true]);
+    ApplicationPreview::forceCreate([
+        'application_id' => $this->application->id,
+        'pull_request_id' => 42,
+        'pull_request_html_url' => 'https://github.com/example/repo/pull/42',
+        'pull_request_title' => 'Old title',
+    ]);
+    $githubApp = GithubApp::create([
+        'name' => 'Public GitHub',
+        'api_url' => 'https://api.github.com',
+        'html_url' => 'https://github.com',
+        'is_public' => true,
+        'team_id' => $this->team->id,
+    ]);
+    Http::fake([
+        'https://api.github.com/repos/example/repo/commits/after-sha' => Http::response(['commit' => ['message' => 'docs: fix typo']]),
+        'https://api.github.com/repos/example/repo/compare/before-sha...after-sha' => Http::response(['files' => [['filename' => 'README.md']]]),
+    ]);
+
+    (new ProcessGithubPullRequestWebhook(
+        applicationId: $this->application->id,
+        githubAppId: $githubApp->id,
+        action: 'synchronize',
+        pullRequestId: 42,
+        pullRequestHtmlUrl: 'https://github.com/example/repo/pull/42',
+        pullRequestTitle: 'Add feature',
+        beforeSha: 'before-sha',
+        afterSha: 'after-sha',
+        commitSha: 'after-sha',
+        fullName: 'example/repo',
+    ))->handle();
+
+    expect(ApplicationPreview::where('application_id', $this->application->id)->where('pull_request_id', 42)->value('pull_request_title'))->toBe('Add feature');
+});
+
 it('skips a GitHub pull request preview when the opened or reopened head commit message contains skip ci', function (string $action) {
     Queue::fake();
 

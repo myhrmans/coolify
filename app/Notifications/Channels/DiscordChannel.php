@@ -12,7 +12,7 @@ class DiscordChannel
      */
     public function send(SendsDiscord $notifiable, Notification $notification): void
     {
-        $message = $notification->toDiscord();
+        $message = $notification->toDiscord($notifiable);
 
         $discordSettings = $notifiable->discordNotificationSettings;
 

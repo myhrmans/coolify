@@ -80,12 +80,12 @@ class DeploymentSuccess extends CustomEmailNotification
         return $mail;
     }
 
-    public function toDiscord(): DiscordMessage
+    public function toDiscord(?object $notifiable = null): DiscordMessage
     {
         if ($this->preview) {
             $message = new DiscordMessage(
                 title: ':white_check_mark: Preview deployment successful',
-                description: 'Pull request: '.$this->preview->pull_request_id,
+                description: $this->discordPullRequestDescription($this->preview, $notifiable),
                 color: DiscordMessage::successColor(),
             );
 
@@ -114,6 +114,7 @@ class DeploymentSuccess extends CustomEmailNotification
 
             $message->addField('Deployment logs', '[Link]('.$this->deployment_url.')');
         }
+        $this->addDeploymentCommitDetailsToDiscord($message, $notifiable);
 
         return $message;
     }

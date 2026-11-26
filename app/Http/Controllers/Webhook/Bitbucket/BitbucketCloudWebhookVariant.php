@@ -88,15 +88,18 @@ class BitbucketCloudWebhookVariant implements BitbucketWebhookVariant
                 ? 'preview_close'
                 : 'preview_deploy';
 
+            $title = $this->webhookPayloadString($payload, 'pullrequest.title');
+
             return new BitbucketWebhookContext(
                 rawEvent: $rawEvent,
                 action: $action,
                 branch: $branch,
                 repositoryIdentifiers: $repositoryIdentifiers,
                 commit: $this->webhookCommitSha($payload, 'pullrequest.source.commit.hash'),
-                skipDeployPr: self::shouldSkipDeployAny([$this->webhookPayloadString($payload, 'pullrequest.title')]),
+                skipDeployPr: self::shouldSkipDeployAny([$title]),
                 pullRequestId: $this->webhookPullRequestId($payload, 'pullrequest.id'),
                 pullRequestHtmlUrl: $this->webhookPayloadUrl($payload, 'pullrequest.links.html.href'),
+                pullRequestTitle: $title,
                 sourceRepository: data_get($pullRequest, 'source.repository.uuid'),
                 targetRepository: data_get($pullRequest, 'destination.repository.uuid'),
                 webhookRepository: data_get($payload, 'repository.uuid'),

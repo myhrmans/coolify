@@ -20,6 +20,8 @@ class DiscordNotificationSettings extends Model
 
         'deployment_success_discord_notifications',
         'deployment_failure_discord_notifications',
+        'deployment_pull_request_details_discord_notifications',
+        'deployment_commit_details_discord_notifications',
         'status_change_discord_notifications',
         'restart_limit_reached_discord_notifications',
         'backup_success_discord_notifications',
@@ -49,6 +51,8 @@ class DiscordNotificationSettings extends Model
 
         'deployment_success_discord_notifications' => 'boolean',
         'deployment_failure_discord_notifications' => 'boolean',
+        'deployment_pull_request_details_discord_notifications' => 'boolean',
+        'deployment_commit_details_discord_notifications' => 'boolean',
         'status_change_discord_notifications' => 'boolean',
         'restart_limit_reached_discord_notifications' => 'boolean',
         'backup_success_discord_notifications' => 'boolean',

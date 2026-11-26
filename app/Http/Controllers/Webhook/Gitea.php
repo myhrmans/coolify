@@ -244,6 +244,7 @@ class Gitea extends Controller
                     'action' => $action,
                     'pull_request_id' => $pull_request_id,
                     'pull_request_html_url' => $pull_request_html_url,
+                    'pull_request_title' => $pull_request_title,
                     'commit' => $commit,
                     'skip_deploy' => $skip_deploy_pr,
                 ] = $this->readPullRequestPayload($payload);
@@ -323,6 +324,7 @@ class Gitea extends Controller
                         );
                         ($found ?? $pr_app)->recordSameRepository(! $isFork);
                         ($found ?? $pr_app)->markForkPullRequest($isFork, $commit ?? null);
+                        ($found ?? $pr_app)->recordPullRequestTitle($pull_request_title);
 
                         $result = queue_application_deployment(
                             application: $application,
@@ -407,6 +409,7 @@ class Gitea extends Controller
                     'action' => $action,
                     'pull_request_id' => $pull_request_id,
                     'pull_request_html_url' => $pull_request_html_url,
+                    'pull_request_title' => $pull_request_title,
                     'commit' => $commit,
                     'skip_deploy' => $skip_deploy_pr,
                 ] = $this->readPullRequestPayload($payload);
@@ -599,6 +602,7 @@ class Gitea extends Controller
                             );
                             ($found ?? $pr_app)->recordSameRepository(! $isFork);
                             ($found ?? $pr_app)->markForkPullRequest($isFork, $commit ?? null);
+                            ($found ?? $pr_app)->recordPullRequestTitle($pull_request_title);
 
                             $result = queue_application_deployment(
                                 application: $application,
@@ -666,19 +670,22 @@ class Gitea extends Controller
     /**
      * Read and validate the pull_request payload fields that the handlers use.
      *
-     * @return array{action: ?string, pull_request_id: int, pull_request_html_url: ?string, commit: ?string, skip_deploy: bool}
+     * @return array{action: ?string, pull_request_id: int, pull_request_html_url: ?string, pull_request_title: ?string, commit: ?string, skip_deploy: bool}
      *
      * @throws InvalidWebhookPayloadException When a field has a wrong type or format.
      */
     private function readPullRequestPayload(mixed $payload): array
     {
+        $title = $this->webhookPayloadString($payload, 'pull_request.title');
+
         return [
             'action' => $this->webhookPayloadString($payload, 'action'),
             'pull_request_id' => $this->webhookPullRequestId($payload, 'number'),
             'pull_request_html_url' => $this->webhookPayloadUrl($payload, 'pull_request.html_url'),
+            'pull_request_title' => $title,
             // Gitea sends the head commit in pull_request.head.sha; newer versions also send it as after.
             'commit' => $this->webhookCommitSha($payload, 'pull_request.head.sha') ?? $this->webhookCommitSha($payload, 'after'),
-            'skip_deploy' => self::shouldSkipDeployAny([$this->webhookPayloadString($payload, 'pull_request.title')]),
+            'skip_deploy' => self::shouldSkipDeployAny([$title]),
         ];
     }
 }

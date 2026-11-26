@@ -110,12 +110,12 @@ class DeploymentFailed extends CustomEmailNotification
         return $mail;
     }
 
-    public function toDiscord(): DiscordMessage
+    public function toDiscord(?object $notifiable = null): DiscordMessage
     {
         if ($this->preview) {
             $message = new DiscordMessage(
                 title: $this->blockedChatTitle ?? ':cross_mark: Deployment failed',
-                description: 'Pull request: '.$this->preview->pull_request_id,
+                description: $this->discordPullRequestDescription($this->preview, $notifiable),
                 color: DiscordMessage::errorColor(),
                 isCritical: true,
             );
@@ -147,6 +147,7 @@ class DeploymentFailed extends CustomEmailNotification
 
             $message->addField('Deployment Logs', '[Link]('.$this->deployment_url.')');
         }
+        $this->addDeploymentCommitDetailsToDiscord($message, $notifiable);
 
         return $message;
     }

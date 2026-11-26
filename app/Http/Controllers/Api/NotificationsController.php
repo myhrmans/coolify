@@ -74,6 +74,8 @@ class NotificationsController extends Controller
                     'discord_webhook_url' => ['sometimes', 'nullable', 'string', new SafeWebhookUrl],
                     'deployment_success_discord_notifications' => 'sometimes|boolean',
                     'deployment_failure_discord_notifications' => 'sometimes|boolean',
+                    'deployment_pull_request_details_discord_notifications' => 'sometimes|boolean',
+                    'deployment_commit_details_discord_notifications' => 'sometimes|boolean',
                     'status_change_discord_notifications' => 'sometimes|boolean',
                     'restart_limit_reached_discord_notifications' => 'sometimes|boolean',
                     'backup_success_discord_notifications' => 'sometimes|boolean',

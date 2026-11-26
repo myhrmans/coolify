@@ -236,6 +236,7 @@ class Gitlab extends Controller
                     'action' => $action,
                     'pull_request_id' => $pull_request_id,
                     'pull_request_html_url' => $pull_request_html_url,
+                    'pull_request_title' => $pull_request_title,
                     'commit' => $commit,
                     'skip_deploy' => $skip_deploy_pr,
                 ] = $this->readMergeRequestPayload($payload);
@@ -318,6 +319,7 @@ class Gitlab extends Controller
                         );
                         ($found ?? $pr_app)->recordSameRepository(! $isFork);
                         ($found ?? $pr_app)->markForkPullRequest($isFork, $commit ?? null);
+                        ($found ?? $pr_app)->recordPullRequestTitle($pull_request_title);
 
                         $result = queue_application_deployment(
                             application: $application,
@@ -434,6 +436,7 @@ class Gitlab extends Controller
                     'action' => $action,
                     'pull_request_id' => $pull_request_id,
                     'pull_request_html_url' => $pull_request_html_url,
+                    'pull_request_title' => $pull_request_title,
                     'commit' => $commit,
                     'skip_deploy' => $skip_deploy_pr,
                 ] = $this->readMergeRequestPayload($payload);
@@ -624,6 +627,7 @@ class Gitlab extends Controller
                             );
                             ($found ?? $pr_app)->recordSameRepository(! $isFork);
                             ($found ?? $pr_app)->markForkPullRequest($isFork, $commit ?? null);
+                            ($found ?? $pr_app)->recordPullRequestTitle($pull_request_title);
 
                             $result = queue_application_deployment(
                                 application: $application,
@@ -721,7 +725,7 @@ class Gitlab extends Controller
     /**
      * Read and validate the merge_request payload fields that the handlers use.
      *
-     * @return array{action: ?string, pull_request_id: int, pull_request_html_url: ?string, commit: ?string, skip_deploy: bool}
+     * @return array{action: ?string, pull_request_id: int, pull_request_html_url: ?string, pull_request_title: ?string, commit: ?string, skip_deploy: bool}
      *
      * @throws InvalidWebhookPayloadException When a field has a wrong type or format.
      */
@@ -733,6 +737,7 @@ class Gitlab extends Controller
             'action' => $this->webhookPayloadString($payload, 'object_attributes.action'),
             'pull_request_id' => $this->webhookPullRequestId($payload, 'object_attributes.iid'),
             'pull_request_html_url' => $this->webhookPayloadUrl($payload, 'object_attributes.url'),
+            'pull_request_title' => $title,
             'commit' => $this->webhookCommitSha($payload, 'object_attributes.last_commit.id'),
             'skip_deploy' => self::shouldSkipDeployAny([$title, data_get($payload, 'object_attributes.last_commit.message')]),
         ];

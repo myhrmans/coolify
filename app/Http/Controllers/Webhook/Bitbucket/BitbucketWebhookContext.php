@@ -21,6 +21,7 @@ class BitbucketWebhookContext
         public readonly bool $skipDeployPr = false,
         public readonly ?int $pullRequestId = null,
         public readonly ?string $pullRequestHtmlUrl = null,
+        public readonly ?string $pullRequestTitle = null,
         public readonly mixed $sourceRepository = null,
         public readonly mixed $targetRepository = null,
         public readonly mixed $webhookRepository = null,

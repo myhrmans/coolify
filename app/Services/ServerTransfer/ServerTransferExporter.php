@@ -1807,6 +1807,7 @@ class ServerTransferExporter
                 'uuid' => $preview->uuid,
                 'pull_request_id' => $preview->pull_request_id,
                 'pull_request_html_url' => $preview->pull_request_html_url,
+                'pull_request_title' => $preview->pull_request_title,
                 'pull_request_issue_comment_id' => $preview->pull_request_issue_comment_id,
                 'fqdn' => $preview->fqdn,
                 'status' => $preview->status,
